@@ -1,5 +1,10 @@
 plugins {
     id 'java'
+    id 'application'
+}
+
+application {
+    mainClass = 'com.example.emailverifier.Main'
 }
 
 group = 'com.example'
@@ -12,6 +17,7 @@ repositories {
 dependencies {
     implementation 'commons-validator:commons-validator:1.9.0'
     implementation 'dnsjava:dnsjava:3.6.4'
+    runtimeOnly 'org.slf4j:slf4j-nop:1.7.36'
 
     testImplementation platform('org.junit:junit-bom:5.10.2')
     testImplementation 'org.junit.jupiter:junit-jupiter'
