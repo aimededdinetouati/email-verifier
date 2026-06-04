@@ -67,6 +67,44 @@ VerifierConfig config = VerifierConfig.builder()
 EmailVerifier customVerifier = new EmailVerifier(config);
 ```
 
+## Example Output
+
+Here is a real-world response from the verifier running against various providers (showing valid inboxes, missing inboxes, DNS failures, and anti-spam blocks):
+
+```text
+Starting Email Verification...
+===============================
+
+Verifying: aimadeddinetouati@gmail.com
+  Status: VALID
+  Reason: mailbox accepted (250)
+-------------------------------
+Verifying: xyzaimedxyz9999whyisthatinvalid@gmail.com
+  Status: INVALID
+  Reason: mailbox not found (550)
+-------------------------------
+Verifying: aimededdinetouati@proton.me
+  Status: VALID
+  Reason: mailbox accepted (250)
+-------------------------------
+Verifying: koussaila.benabdelouahab@a-tdd.net
+  Status: UNKNOWN
+  Reason: No SMTP server responded
+-------------------------------
+Verifying: test@gmail.com
+  Status: INVALID
+  Reason: mailbox not found (550)
+-------------------------------
+Verifying: nonexistent@thisdomaindoesnotexist.xyz
+  Status: INVALID
+  Reason: Domain does not exist (NXDOMAIN)
+-------------------------------
+Verifying: admin@microsoft.com
+  Status: UNKNOWN
+  Reason: Blocked by anti-spam (IP/hostname) - 550 5.7.1 Service unavailable, Client host [105.110.198.210] blocked using Spamhaus. To request removal from this list see https://www.spamhaus.org/query/ip/105.110.198.210 AS(1450) [DM2PEPF00003FC8.namprd04.prod.outlook.com 2026-06-04T08:36:37.919Z 08DEC05793C0CEF5]
+-------------------------------
+```
+
 ## Configuration
 
 | Option | Default | Description |
@@ -76,7 +114,6 @@ EmailVerifier customVerifier = new EmailVerifier(config);
 | `readTimeoutMs` | 5000 | SMTP reply read timeout |
 | `heloHost` | `localhost` | Hostname sent in EHLO/HELO |
 | `mailFrom` | `probe@localhost` | Sender address in MAIL FROM |
-| `useStartTls` | true | Attempt STARTTLS upgrade (not yet implemented) |
 | `perDomainDelayMs` | 0 | Delay between probes to the same domain |
 
 ## Infrastructure Prerequisites

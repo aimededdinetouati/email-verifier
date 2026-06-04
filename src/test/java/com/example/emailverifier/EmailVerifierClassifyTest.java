@@ -177,5 +177,15 @@ class EmailVerifierClassifyTest {
             assertEquals(EmailStatus.RISKY, result.status());
             assertTrue(result.reason().contains("catch-all"));
         }
+
+        @Test
+        @DisplayName("550 with anti-spam keywords → UNKNOWN with 'Blocked by anti-spam'")
+        void antiSpamRejection_isUnknown() {
+            SmtpReply reply = new SmtpReply(550, List.of("550 5.7.1 Recipient address rejected: Cannot find your hostname"));
+            EmailResult result = verifier.classify("user@example.com", reply, false);
+            assertEquals(EmailStatus.UNKNOWN, result.status());
+            assertTrue(result.reason().contains("Blocked by anti-spam"));
+            assertTrue(result.reason().contains("Cannot find your hostname"));
+        }
     }
 }

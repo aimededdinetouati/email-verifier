@@ -56,11 +56,35 @@ public class EmailVerifier {
             return new EmailResult(email, EmailStatus.UNKNOWN, "No SMTP server responded");
         }
 
+        if (isAntiSpamRejection(reply)) {
+            String rawMessage = reply.lines().isEmpty() ? "" : " - " + reply.lines().get(0);
+            return new EmailResult(email, EmailStatus.UNKNOWN, "Blocked by anti-spam (IP/hostname)" + rawMessage);
+        }
+
         int code = reply.code();
         EmailStatus status = classify(code, catchAll);
         String reason = getReason(code, catchAll);
 
         return new EmailResult(email, status, reason);
+    }
+
+    private boolean isAntiSpamRejection(SmtpReply reply) {
+        if (reply.code() / 100 == 2) {
+            return false;
+        }
+        for (String line : reply.lines()) {
+            String lower = line.toLowerCase();
+            if (lower.contains("spam") || 
+                lower.contains("blocked") || 
+                lower.contains("banned") ||
+                lower.contains("blacklisted") ||
+                lower.contains("hostname") ||
+                lower.contains("reverse dns") ||
+                lower.contains("ptr")) {
+                return true;
+            }
+        }
+        return false;
     }
 
     EmailStatus classify(int code, boolean catchAll) {
